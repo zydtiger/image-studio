@@ -22,6 +22,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history lets git diff compare against pull_request.base.sha or push.before.
+          fetch-depth: 0
+      - name: Determine check scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          run_full=true
+          base=""
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE_SHA"
+          elif [ "$EVENT_NAME" = "push" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            base="$PUSH_BEFORE_SHA"
+          fi
+          if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            changed="$(git diff --name-only "$base" HEAD)"
+            if [ -n "$changed" ]; then
+              run_full=false
+              while IFS= read -r file; do
+                case "$file" in
+                  README.md|AGENTS.md|LICENSE|docs/*|.github/dependabot.yml) ;;
+                  *)
+                    run_full=true
+                    break
+                    ;;
+                esac
+              done <<< "$changed"
+            fi
+          fi
+          echo "run_full=$run_full" >> "$GITHUB_OUTPUT"
+          echo "run_full=$run_full"
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: '3.12'
@@ -36,24 +70,27 @@ jobs:
           cache-dependency-path: |
             frontend/pnpm-lock.yaml
             tests/e2e/pnpm-lock.yaml
-      - name: Install dependencies and Chromium
+      - name: Install dependencies
         run: |
           uv tool install rust-just==1.46.0
           uv sync --locked
           just frontend-deps e2e-deps
-          pnpm --dir tests/e2e exec playwright install --with-deps chromium
+      - name: Install Chromium
+        if: steps.scope.outputs.run_full == 'true'
+        run: pnpm --dir tests/e2e exec playwright install --with-deps chromium
       - name: Static checks (pre-commit)
         uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
         with:
           prek-version: "0.4.x"
           extra-args: --all-files
       - name: Tests and E2E (pre-push)
+        if: steps.scope.outputs.run_full == 'true'
         uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
         with:
           prek-version: "0.4.x"
           extra-args: --all-files --stage pre-push
       - name: Upload browser diagnostics
-        if: failure()
+        if: failure() && steps.scope.outputs.run_full == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-diagnostics
@@ -63,6 +100,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload validated packages
+        if: steps.scope.outputs.run_full == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-dist
