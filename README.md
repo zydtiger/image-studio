@@ -134,29 +134,38 @@ expire after 24 hours and are cleaned on startup, upload, or generation submissi
 
 ## Run with Podman instead
 
-This option requires Podman with Quadlet support and NVIDIA Container Toolkit
-configured for CDI. The image includes the app, web interface, and GPU libraries;
-you do not need the host Python or Node.js toolchain for this route.
+This option requires Linux `x86_64` with Podman (Quadlet support) and NVIDIA
+Container Toolkit configured for CDI. The published `linux/amd64` image at
+`ghcr.io/zydtiger/image-studio` includes the app, web interface, and GPU
+libraries; you do not need a local clone or the host Python or Node.js toolchain
+for this route.
 
-From a clone of this repository, build the image:
+Pull the published image (or replace `:latest` with a release tag such as
+`:v0.2.0` or a pinned `@sha256:...` digest):
 
 ```sh
-podman build -t localhost/image-studio:local .
+podman pull ghcr.io/zydtiger/image-studio:latest
 ```
 
-Create the default host directories and copy the service template:
+Create the default host directories and install the Quadlet service template:
 
 ```sh
 mkdir -p ~/.config/image-studio ~/.local/share/image-studio \
   ~/.cache/image-studio ~/.local/state/image-studio \
   ~/.cache/huggingface/hub ~/.cache/huggingface/xet ~/.config/containers/systemd
-cp deploy/image-studio.container ~/.config/containers/systemd/
+curl -fsSL https://raw.githubusercontent.com/zydtiger/image-studio/main/deploy/image-studio.container \
+  -o ~/.config/containers/systemd/image-studio.container
 ```
 
-Review the copied file before starting it. Adjust its volume source paths if
-using custom data or model-cache locations. A symlink at the host's Hugging Face
-cache path is supported. The template publishes port 7860 on **all host IPv4
-interfaces**, so the network-access note above applies.
+From a local clone, you can copy `deploy/image-studio.container` into
+`~/.config/containers/systemd/` instead of downloading it.
+
+Review the installed file before starting it. It defaults to
+`ghcr.io/zydtiger/image-studio:latest` with `Pull=missing`; update `Image=` if
+you want to pin a specific release tag or digest. Adjust its volume source paths
+if using custom data or model-cache locations. A symlink at the host's Hugging
+Face cache path is supported. The template publishes port 7860 on **all host
+IPv4 interfaces**, so the network-access note above applies.
 
 Stop any other Image Studio instance using the same data directory, then start
 the user service:
@@ -166,12 +175,27 @@ systemctl --user daemon-reload
 systemctl --user start image-studio.service
 ```
 
-Open `http://<server-ip>:7860`. To check logs or stop the service:
+Open `http://<server-ip>:7860`. To check logs, stop the service, or update to a
+newer published image:
 
 ```sh
 journalctl --user -u image-studio.service -f
 systemctl --user stop image-studio.service
+podman pull ghcr.io/zydtiger/image-studio:latest && systemctl --user restart image-studio.service
 ```
+
+### Build the image locally (optional)
+
+If you want to run local changes instead of the published GHCR image, build from
+a clone of this repository:
+
+```sh
+podman build -t localhost/image-studio:local .
+```
+
+Then set `Image=localhost/image-studio:local` and `Pull=never` in
+`~/.config/containers/systemd/image-studio.container`, reload systemd, and
+restart the service.
 
 ## Development
 

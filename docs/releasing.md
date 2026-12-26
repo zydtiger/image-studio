@@ -1,12 +1,17 @@
 # Manual source releases
 
-Image Studio ships GitHub source releases from `main`, tagged `vX.Y.Z`.
-Install from the tagged checkout using uv and the committed lockfile, or build
-the Podman image from that checkout. Wheels and sdists are local packaging
-validation artifacts, not independently supported release downloads: a plain
-pip installation does not apply the repository's uv Git and CUDA source settings.
-GitHub Actions validates changes on `ubuntu-latest`; it does not publish releases,
-PyPI packages, or container images.
+Image Studio ships GitHub source releases from `main`, tagged `vX.Y.Z`, and
+publishes the corresponding `linux/amd64` container image to
+`ghcr.io/zydtiger/image-studio`.
+Install from the tagged checkout using uv and the committed lockfile, pull the
+published GHCR image, or build the Podman image from that checkout. Wheels and
+sdists are local packaging validation artifacts, not independently supported
+release downloads: a plain pip installation does not apply the repository's uv
+Git and CUDA source settings.
+GitHub Actions validates changes on `ubuntu-latest` and publishes the container
+image via `.github/workflows/publish-image.yml` when a `v*` tag is pushed (or
+manually via `workflow_dispatch` for an existing tag); it does not publish
+GitHub releases or PyPI packages.
 
 ## Version and history
 
