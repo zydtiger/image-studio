@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.0",
-    "@types/node": "24.13.5",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "typescript": "6.0.3"
   }
 }
