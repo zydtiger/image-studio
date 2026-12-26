@@ -1,4 +1,4 @@
-# Rootless deployment template. Build localhost/image-studio:local first.
+# Rootless deployment template using the published linux/amd64 GHCR image.
 # Install in ~/.config/containers/systemd/ after creating the host bind directories.
 # Stop any existing backend using the same data directory before starting this unit.
 [Unit]
@@ -6,8 +6,10 @@ Description=Image Studio
 RequiresMountsFor=%h/.cache/huggingface/hub
 
 [Container]
-Image=localhost/image-studio:local
-Pull=never
+# Pin a release tag (for example :v0.2.0) or digest (@sha256:...) for fixed upgrades,
+# or use localhost/image-studio:local with Pull=never for a local build.
+Image=ghcr.io/zydtiger/image-studio:latest
+Pull=missing
 ContainerName=image-studio
 
 UserNS=keep-id:uid=1000,gid=1000
