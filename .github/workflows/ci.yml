@@ -56,14 +56,14 @@ jobs:
           fi
           echo "run_full=$run_full" >> "$GITHUB_OUTPUT"
           echo "run_full=$run_full"
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
           enable-cache: true
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -79,13 +79,13 @@ jobs:
         if: steps.scope.outputs.run_full == 'true'
         run: pnpm --dir tests/e2e exec playwright install --with-deps chromium
       - name: Static checks (pre-commit)
-        uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
+        uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
         with:
           prek-version: "0.4.x"
           extra-args: --all-files
       - name: Tests and E2E (pre-push)
         if: steps.scope.outputs.run_full == 'true'
-        uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
+        uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
         with:
           prek-version: "0.4.x"
           extra-args: --all-files --stage pre-push
