@@ -23,6 +23,12 @@ updates:
     groups:
       javascript:
         patterns: ['*']
+    # typescript-eslint does not support TypeScript 7.0 (missing legacy JS
+    # compiler API); re-enable once typescript-eslint#10940 ships.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: pre-commit
     directory: /
     schedule:
