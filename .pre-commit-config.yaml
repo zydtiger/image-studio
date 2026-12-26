@@ -99,5 +99,5 @@ repos:
         entry: just e2e-check
         language: system
         pass_filenames: false
-        files: '^(frontend/|src/|tests/e2e/|scripts/|pyproject\.toml|uv\.lock|README\.md|\.pre-commit-config\.yaml|justfile|\.github/workflows/)'
+        files: '^(frontend/|src/|tests/e2e/|scripts/|pyproject\.toml|uv\.lock|\.pre-commit-config\.yaml|justfile)'
         stages: [pre-push]
