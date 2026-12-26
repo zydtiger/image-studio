@@ -23,6 +23,17 @@ def _wait_status(harness, run_id: str, status: str, timeout: float = 5.0) -> dic
     raise AssertionError(f"run {run_id} never reached {status}: {detail}")
 
 
+def _wait_runtime_state(harness, state: str, timeout: float = 5.0) -> dict:
+    deadline = time.monotonic() + timeout
+    status = {}
+    while time.monotonic() < deadline:
+        status = harness.client.get("/api/runtime").json()
+        if status["state"] == state:
+            return status
+        time.sleep(0.01)
+    raise AssertionError(f"runtime never reached {state}: {status}")
+
+
 def test_restart_marks_interrupted_and_paused_then_resumes_fifo(
     xdg_env: dict[str, str], tmp_path: Path
 ) -> None:
@@ -107,12 +118,15 @@ def test_eject_conflict_while_busy(xdg_env: dict[str, str], tmp_path: Path) -> N
     with harness.client:
         registration = harness.register_model()
         detail = harness.submit(registration["id"], count=4)
+        _wait_status(harness, detail["run_id"], "running")
         busy = harness.client.post("/api/runtime/eject")
         assert busy.status_code == 409
         assert busy.json()["error"]["code"] == "conflict"
 
         harness.client.post(f"/api/generations/{detail['run_id']}/cancel")
         harness.wait_terminal(detail["run_id"])
+        # Terminal run persistence happens before the worker transitions back to idle.
+        _wait_runtime_state(harness, "idle")
         idle = harness.client.post("/api/runtime/eject")
         assert idle.status_code == 204
         status = harness.client.get("/api/runtime").json()
