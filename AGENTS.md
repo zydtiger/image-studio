@@ -126,9 +126,11 @@ start background services as part of setup or ordinary validation.
   staged diff before any approved commit. Merge locally only when authorized.
 - Releases are manually published as GitHub source releases with immutable
   `vX.Y.Z` tags. Follow `docs/releasing.md`; release preparation does not
-  authorize publication. GitHub Actions runs the local validation hooks on Ubuntu.
-  No PyPI or container registry publication is planned. The active GitHub tag
-  ruleset `Immutable release tags`
+  authorize publication. GitHub Actions runs the local validation hooks on Ubuntu
+  and publishes the `linux/amd64` container image to
+  `ghcr.io/zydtiger/image-studio` on pushed `v*` tags (or manual
+  `workflow_dispatch` for an existing tag). No PyPI publication is planned. The
+  active GitHub tag ruleset `Immutable release tags`
   protects `refs/tags/v*` against updates, force-pushes, and deletion, with no
   bypass actors.
 - Prefer recoverable deletion for user data. Never delete shared model cache
