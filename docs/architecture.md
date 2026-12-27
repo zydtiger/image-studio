@@ -185,7 +185,6 @@ image-studio/
 ├── pyproject.toml
 ├── uv.lock
 ├── .python-version
-├── .node-version
 ├── .editorconfig
 ├── .gitattributes
 ├── .gitignore
