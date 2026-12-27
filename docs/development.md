@@ -23,8 +23,8 @@ Diffusers, Transformers and Accelerate; no extra is needed. The first setup can
 download substantial GPU runtime dependencies, but it does not download model
 weights or execute inference. Later `uv sync --locked` calls retain this stack.
 
-Node is pinned in the root `.node-version`. Activate it using your preferred
-version manager before `just setup`. Both Node projects pin pnpm 12.4.2 through
+Node 26.10.0 is pinned in `frontend/package.json` (`engines.node`). Ensure it
+is active on `PATH` before `just setup`. Both Node projects pin pnpm 12.4.2 through
 `packageManager` in their `package.json`. The separate `frontend/pnpm-lock.yaml`
 and `tests/e2e/pnpm-lock.yaml` files are authoritative; this is not a pnpm workspace.
 Normal setup uses `pnpm install --frozen-lockfile`, which reuses installed
@@ -247,7 +247,7 @@ Building a wheel is local packaging validation, not authorization to publish it.
 `.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual
 requests. One `ubuntu-latest` job installs dependencies once and runs the full
 pre-commit and pre-push stages through SHA-pinned `j178/prek-action`. Python is
-3.12; Node/pnpm follow `.node-version` and the frontend's `packageManager` field.
+3.12; Node/pnpm follow `frontend/package.json` (`engines.node` and `packageManager`).
 New runs cancel older runs for the same ref. Actions have read-only permissions.
 
 The hook configuration is the single list of checks for local use and CI:

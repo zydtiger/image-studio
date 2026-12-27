@@ -67,7 +67,7 @@ worker reuse and Eject verified. Scope verification claims to the evidence in
 
 ## Development and validation
 
-Use Python 3.12, uv, just, and the Node version in `.node-version`. Change
+Use Python 3.12, uv, just, and the Node version in `frontend/package.json` (`engines.node`). Change
 Python dependencies through uv and Node dependencies through pnpm; update
 their lockfiles together with manifests. Keep `frontend/` and `tests/e2e/`
 as separate Node projects with their own `pnpm-lock.yaml`; both pin pnpm
